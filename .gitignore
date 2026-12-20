@@ -6,17 +6,11 @@
 !.github/
 !.github/**
 
-# Root configuration and documents
+# Root configuration and public documents
 !/CHANGELOG.md
-!/DOCS.md
 !/LICENSE
 !/PRIVACY.md
 !/README.md
-!/RELEASE_CHECKLIST.md
-!/SITE_QA.md
-!/SPEC.md
-!/STORE_LISTING.md
-!/VIM_PARITY.md
 !/package.json
 !/playwright.config.ts
 !/pnpm-lock.yaml
@@ -24,7 +18,7 @@
 !/vitest.config.ts
 !/wxt.config.ts
 
-# Source, tests, docs, assets
+# Source, tests, tooling and assets
 !src/
 !src/**
 !entrypoints/
@@ -42,8 +36,3 @@
 !public/**
 !scripts/
 !scripts/**
-!decision/
-!decision/**
-!store/
-!store/screenshots/
-!store/screenshots/**

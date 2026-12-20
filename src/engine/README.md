@@ -1,7 +1,7 @@
 # `src/engine` — pure Vim engine
 
 Zero DOM, zero `chrome.*`, zero dependencies. It turns normalized key events into
-commands for a surface adapter (see SPEC.md §9, ADR-0002/0003).
+commands for a surface adapter.
 
 ```
 types.ts         KeyEvent, EngineCommand, EngineResult, EngineState
@@ -112,8 +112,8 @@ Apply commands **in order**; offsets refer to the field's text *at that moment*.
 
 ## Documented deviations / non-goals
 
-See `VIM_PARITY.md` for the live comparison against real Vim/Neovim. Known
-non-goals/gaps:
+`vim-parity.test.ts` compares a 120-case corpus against installed Vim/Neovim
+when available. Known non-goals/gaps:
 
 - Not implemented yet: `H M L`, shared `Ctrl-D/U`, `zz/zt/zb`, `Ctrl-e/y`,
   sentence motions, `gn`, visual block, custom keymaps, marks/macros/named

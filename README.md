@@ -104,7 +104,7 @@ The engine is checked against real Vim and Neovim:
 pnpm vim:parity
 ```
 
-`src/engine/vim-parity.test.ts` feeds **120 key sequences** to our engine and to installed Vim/Neovim through headless Ex `normal!`, comparing final text and cursor position. All cases match Vim 9.2 and Neovim 0.13 in the development environment; the test is skipped when neither editor is installed. See [VIM_PARITY.md](./VIM_PARITY.md) for the full audit, intentional browser deviations and remaining gaps.
+`src/engine/vim-parity.test.ts` feeds **120 key sequences** to our engine and to installed Vim/Neovim through headless Ex `normal!`, comparing final text and cursor position. All cases match Vim 9.2 and Neovim 0.13 in the development environment; the test is skipped when neither editor is installed. Intentional browser differences and remaining gaps are listed below.
 
 ## Google Docs and Notion
 
@@ -155,9 +155,7 @@ src/shared/          Settings, site rules (chat Enter + T4 hosts), key reference
 public/icon/         Extension icons (16/32/48/96/128; README header uses 128.png)
 lab/                 Editor lab for local development and e2e fixtures
 e2e/                 Playwright tests against the built unpacked extension
-decision/            Architecture Decision Records (ADRs)
 scripts/             Live-site QA and Chrome Web Store screenshot generators
-store/screenshots/   Store screenshots (1280×800)
 ```
 
 Key design choices:
@@ -168,7 +166,7 @@ Key design choices:
 - **Native Insert mode**: the browser and site own typing, IME, spellcheck and undo-group semantics; the engine only intercepts Escape and optional Insert helpers.
 - **Safe fallbacks**: unsupported editors stay untouched with a hint; dedicated drivers suspend to global scratch if their host protocol is unavailable.
 
-More detail: [SPEC.md](./SPEC.md) · [DOCS.md](./DOCS.md) · [decision/](./decision/) · [src/engine/README.md](./src/engine/README.md)
+More detail: [src/engine/README.md](./src/engine/README.md)
 
 ## Development
 
@@ -196,12 +194,12 @@ CI (`.github/workflows/ci.yml`) runs typecheck, unused-locals check, unit tests,
 
 - **Unit tests**: `src/**/*.test.ts` — pure engine, Vim/Neovim parity, settings, site rules, Notion planner, Docs fake driver.
 - **E2E tests**: `e2e/*.spec.ts` — generic inputs, contenteditable, framework adapters, guards, chat rules, scratch, Google Docs fixture, Notion fixture.
-- **Live-site QA**: [SITE_QA.md](./SITE_QA.md) has the manual matrix and `pnpm qa:live` smoke notes. Logged-in Google Docs / Notion manual checks are still required before store submission.
-- **Keybinding parity**: [VIM_PARITY.md](./VIM_PARITY.md) records what matches Vim/Neovim and what is intentionally different.
+- **Live-site QA**: `pnpm qa:live` runs a public smoke pass; logged-in Google Docs / Notion manual checks are still required before store submission.
+- **Keybinding parity**: `pnpm vim:parity` compares the engine with installed Vim/Neovim; intentional browser differences and remaining gaps are listed below.
 
 ## Known limitations
 
-See [VIM_PARITY.md](./VIM_PARITY.md) for the current gaps. Notably not implemented yet:
+Not implemented yet:
 
 - Viewport/screen commands: `H M L`, `zz/zt/zb`, `Ctrl-e/y`, shared `Ctrl-d/u/f/b` (Google Docs has page motions).
 - Visual block mode (`Ctrl-V`), marks/jumps, macros (`q`/`@`), named/numbered/system registers.
@@ -229,16 +227,9 @@ No `chrome.debugger`, no clipboard read, no remote code.
 
 ## Documentation
 
-- [SPEC.md](./SPEC.md) — specification and requirements
-- [DOCS.md](./DOCS.md) — research notes and implementation history
-- [VIM_PARITY.md](./VIM_PARITY.md) — Vim/Neovim keybinding audit and remaining gaps
-- [decision/](./decision/) — architecture decision records
-- [SITE_QA.md](./SITE_QA.md) — manual site QA matrix
-- [STORE_LISTING.md](./STORE_LISTING.md) — Chrome Web Store listing notes
+- [src/engine/README.md](./src/engine/README.md) — engine/adapter contract and supported commands
 - [PRIVACY.md](./PRIVACY.md) — privacy policy
 - [CHANGELOG.md](./CHANGELOG.md) — release notes
-- [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) — release checklist
-- [src/engine/README.md](./src/engine/README.md) — engine/adapter contract
 
 ## License
 
