@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Vimfield logo" width="128" height="128" />
+  <img src="public/icon/128.png" alt="Vimfield icon" width="128" height="128" />
 </p>
 
 <h1 align="center">Vimfield</h1>
@@ -152,8 +152,7 @@ src/main-world/      Page-realm helper: React value setter, Monaco API bridge,
                      page-realm beforeinput dispatch, ProseMirror text probe
 src/shared/          Settings, site rules (chat Enter + T4 hosts), key reference,
                      DOM event/bridge names
-assets/logo.svg      Project logo (also the source for the extension icons)
-public/icon/         Extension icons (16/32/48/96/128, rendered from assets/logo.svg)
+public/icon/         Extension icons (16/32/48/96/128; README header uses 128.png)
 lab/                 Editor lab for local development and e2e fixtures
 e2e/                 Playwright tests against the built unpacked extension
 decision/            Architecture Decision Records (ADRs)
