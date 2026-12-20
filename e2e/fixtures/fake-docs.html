@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fake Google Docs</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #f6f7f9; }
+      #fake-canvas { margin: 40px; padding: 24px; width: 640px; min-height: 240px; background: #fff;
+        border: 1px solid #cbd5e1; border-radius: 6px; font: 15px/1.6 Georgia, serif; cursor: text; outline: none; }
+      #doc-state { margin: 0 40px; font: 12px ui-monospace, monospace; color: #475467; }
+      iframe.docs-texteventtarget-iframe {
+        position: fixed; left: 0; top: 0; width: 1px; height: 1px; border: 0; opacity: 0.01;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="fake-canvas" tabindex="-1">
+      <div id="rendered" style="white-space: pre-wrap"></div>
+    </div>
+    <pre id="doc-state"></pre>
+    <iframe class="docs-texteventtarget-iframe" title="hidden docs input"></iframe>
+    <script>
+      (function () {
+        'use strict';
+        const state = { text: 'hello world\nsecond line', anchor: 0, head: 0 };
+        const history = [];
+        const future = [];
+        let findQuery = '';
+        const iframe = document.querySelector('iframe.docs-texteventtarget-iframe');
+        const doc = iframe.contentDocument;
+        doc.open();
+        doc.write('<!doctype html><html><body spellcheck="false" role="textbox" aria-label="Document content" contenteditable="true" style="outline:none"></body></html>');
+        doc.close();
+        const target = doc.body;
+        const rendered = document.getElementById('rendered');
+        const stateEl = document.getElementById('doc-state');
+
+        function sync() {
+          rendered.textContent = state.text;
+          stateEl.textContent = JSON.stringify({
+            text: state.text,
+            caret: state.head,
+            anchor: state.anchor,
+          });
+        }
+        function snapshot() {
+          history.push({ text: state.text, anchor: state.anchor, head: state.head });
+          if (history.length > 200) history.shift();
+          future.length = 0;
+        }
+        function lo() { return Math.min(state.anchor, state.head); }
+        function hi() { return Math.max(state.anchor, state.head); }
+        function paraStart(offset) {
+          if (offset <= 0) return 0;
+          const i = state.text.lastIndexOf('\n', offset - 1);
+          return i + 1;
+        }
+        function paraEnd(offset) {
+          const i = state.text.indexOf('\n', offset);
+          return i < 0 ? state.text.length : i;
+        }
+        function isWord(ch) { return /[\p{L}\p{N}_]/u.test(ch || ''); }
+        function graphemeNext(text, offset) {
+          if (offset >= text.length) return text.length;
+          if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+            const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+            for (const part of seg.segment(text.slice(offset))) return offset + part.segment.length;
+          }
+          return offset + 1;
+        }
+        function graphemePrev(text, offset) {
+          if (offset <= 0) return 0;
+          if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+            const seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+            let start = 0;
+            for (const part of seg.segment(text.slice(0, offset))) start = part.index;
+            return start;
+          }
+          return offset - 1;
+        }
+        function replaceSelection(text) {
+          const start = lo();
+          const end = hi();
+          const next = state.text.slice(0, start) + text + state.text.slice(end);
+          snapshot();
+          state.text = next;
+          state.anchor = state.head = start + text.length;
+          sync();
+        }
+        function wordBoundary(offset, dir) {
+          let i = offset;
+          if (dir === 1) {
+            if (i >= state.text.length) return state.text.length;
+            while (i < state.text.length && !isWord(state.text[i])) i += 1;
+            while (i < state.text.length && isWord(state.text[i])) i += 1;
+            return i;
+          }
+          if (i <= 0) return 0;
+          i -= 1;
+          while (i > 0 && !isWord(state.text[i])) i -= 1;
+          while (i > 0 && isWord(state.text[i - 1])) i -= 1;
+          return i;
+        }
+        function targetFor(name, event, from) {
+          const word = event.ctrlKey || event.metaKey;
+          const para = event.ctrlKey || event.metaKey;
+          const ls = paraStart(from);
+          const le = paraEnd(from);
+          if (name === 'ArrowLeft') {
+            if (event.metaKey) return ls;
+            if (word) return wordBoundary(from, -1);
+            return graphemePrev(state.text, from);
+          }
+          if (name === 'ArrowRight') {
+            if (event.metaKey) return le;
+            if (word) return wordBoundary(from, 1);
+            return graphemeNext(state.text, from);
+          }
+          if (name === 'ArrowUp') {
+            if (event.metaKey) return 0;
+            if (para) {
+              if (ls === from && from > 0) return paraStart(from - 1);
+              return ls;
+            }
+            if (ls === 0) return 0;
+            const ps = paraStart(ls - 1);
+            const pe = paraEnd(ps);
+            return Math.min(pe, ps + Math.min(from - ls, pe - ps));
+          }
+          if (name === 'ArrowDown') {
+            if (event.metaKey) return state.text.length;
+            if (para) {
+              return le < state.text.length ? le + 1 : state.text.length;
+            }
+            if (le >= state.text.length) return state.text.length;
+            const ns = le + 1;
+            const ne = paraEnd(ns);
+            return Math.min(ne, ns + Math.min(from - ls, ne - ns));
+          }
+          if (name === 'Home') return event.ctrlKey ? 0 : ls;
+          if (name === 'End') return event.ctrlKey ? state.text.length : le;
+          return null;
+        }
+        function undo() {
+          const prev = history.pop();
+          if (!prev) return;
+          future.push({ text: state.text, anchor: state.anchor, head: state.head });
+          state.text = prev.text;
+          state.anchor = state.head = Math.min(prev.anchor, prev.text.length);
+          sync();
+        }
+        function redo() {
+          const next = future.pop();
+          if (!next) return;
+          history.push({ text: state.text, anchor: state.anchor, head: state.head });
+          state.text = next.text;
+          state.anchor = state.head = Math.min(next.anchor, next.text.length);
+          sync();
+        }
+
+        target.addEventListener('keydown', (event) => {
+          const key = event.key;
+          const movement = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+          if (movement.includes(key)) {
+            event.preventDefault();
+            if (!event.shiftKey) {
+              if ((key === 'ArrowLeft' || key === 'ArrowRight') && state.anchor !== state.head) {
+                state.anchor = state.head = key === 'ArrowLeft' ? lo() : hi();
+                sync();
+                return;
+              }
+              state.anchor = state.head;
+            }
+            const to = targetFor(key, event, state.head);
+            if (event.shiftKey) {
+              if (state.anchor === state.head) state.anchor = state.head;
+              state.head = to === null ? state.head : to;
+            } else {
+              state.anchor = state.head = to === null ? state.head : to;
+            }
+            sync();
+            return;
+          }
+          if (key === 'Backspace') {
+            event.preventDefault();
+            if (state.anchor === state.head) {
+              if (state.head === 0) return;
+              state.anchor = graphemePrev(state.text, state.head);
+            }
+            replaceSelection('');
+            return;
+          }
+          if (key === 'Delete') {
+            event.preventDefault();
+            if (state.anchor === state.head) {
+              if (state.head >= state.text.length) return;
+              state.head = graphemeNext(state.text, state.head);
+            }
+            replaceSelection('');
+            return;
+          }
+          if (key === 'Enter') {
+            event.preventDefault();
+            replaceSelection('\n');
+            return;
+          }
+          if (key === 'Tab') {
+            event.preventDefault();
+            replaceSelection('\t');
+            return;
+          }
+          const cmd = event.ctrlKey || event.metaKey;
+          if (cmd) {
+            if (key.toLowerCase() === 'z') {
+              event.preventDefault();
+              if (event.shiftKey) redo(); else undo();
+              return;
+            }
+            if (key.toLowerCase() === 'y') {
+              event.preventDefault();
+              redo();
+              return;
+            }
+            if (key.toLowerCase() === 'f') {
+              event.preventDefault();
+              findQuery = state.text.slice(lo(), hi());
+              // Minimal fake Find: jump to the next occurrence immediately.
+              if (findQuery) {
+                const at = state.text.indexOf(findQuery, state.head);
+                const found = at >= 0 ? at : state.text.indexOf(findQuery);
+                if (found >= 0) {
+                  state.anchor = found;
+                  state.head = found + findQuery.length;
+                  sync();
+                }
+              }
+              return;
+            }
+            if (key.toLowerCase() === 'g') {
+              event.preventDefault();
+              if (findQuery) {
+                const at = event.shiftKey
+                  ? state.text.lastIndexOf(findQuery, Math.max(0, lo() - 1))
+                  : state.text.indexOf(findQuery, hi());
+                if (at >= 0) {
+                  state.anchor = at;
+                  state.head = at + findQuery.length;
+                  sync();
+                }
+              }
+              return;
+            }
+            return;
+          }
+          if (event.isTrusted && !event.altKey && Array.from(key).length === 1) {
+            event.preventDefault();
+            replaceSelection(key);
+          }
+        }, true);
+
+        target.addEventListener('copy', (event) => {
+          if (state.anchor === state.head) {
+            event.preventDefault();
+            return;
+          }
+          const text = state.text.slice(lo(), hi());
+          event.clipboardData.setData('text/plain', text);
+          event.clipboardData.setData('text/html', '<b>' + text + '</b>');
+          event.preventDefault();
+        });
+
+        target.addEventListener('paste', (event) => {
+          event.preventDefault();
+          const text = event.clipboardData ? event.clipboardData.getData('text/plain') : '';
+          replaceSelection(text);
+        });
+
+        const canvas = document.getElementById('fake-canvas');
+        canvas.addEventListener('mousedown', (event) => {
+          event.preventDefault();
+          try { iframe.contentWindow.focus(); } catch (_) {}
+          target.focus();
+          sync();
+        });
+
+        window.__fakeDocs = {
+          getState: () => ({ text: state.text, caret: state.head, anchor: state.anchor }),
+          setState: (text, caret) => {
+            state.text = text;
+            state.anchor = state.head = caret == null ? 0 : caret;
+            history.length = 0;
+            future.length = 0;
+            sync();
+          },
+          isTargetFocused: () => doc.activeElement === target,
+        };
+        sync();
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>lab iframe</title>
+    <style>
+      body { font-family: system-ui, sans-serif; padding: 8px; margin: 0; }
+      input { width: 100%; box-sizing: border-box; font-size: 14px; padding: 6px; margin-bottom: 8px; }
+      .ce {
+        border: 1px solid #b9c0cc;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-size: 14px;
+        min-height: 44px;
+      }
+      .ce p { margin: 0 0 4px; }
+    </style>
+  </head>
+  <body>
+    <label for="iframe-input">iframe input</label>
+    <input id="iframe-input" data-surface="iframe-input" type="text" value="frame text" />
+    <div
+      id="iframe-ce"
+      data-surface="iframe-ce"
+      class="ce"
+      contenteditable="true"
+      role="textbox"
+      aria-label="iframe contenteditable"
+    ><p>frame paragraph one</p><p>frame paragraph two</p></div>
+  </body>
+</html>

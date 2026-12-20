@@ -1,0 +1,153 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: #f6f7f9;
+  color: #1c1f24;
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0 0 4px;
+}
+
+.subtitle {
+  color: #667085;
+  margin: 0 0 24px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 16px;
+}
+
+.surface {
+  background: #fff;
+  border: 1px solid #d8dce3;
+  border-radius: 8px;
+  padding: 12px 14px 14px;
+  min-width: 0;
+}
+
+.surface h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475467;
+  margin: 0 0 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.surface h2 .tier {
+  font-weight: 500;
+  color: #98a2b3;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+.surface input[type='text'],
+.surface input[type='password'],
+.surface input[type='number'],
+.surface textarea,
+.surface [contenteditable] {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #b9c0cc;
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+  background: #fff;
+  color: inherit;
+}
+
+.surface textarea {
+  resize: vertical;
+  min-height: 84px;
+}
+
+.surface textarea.wrapped {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  width: 220px;
+  height: 110px;
+}
+
+.surface [contenteditable] {
+  min-height: 72px;
+  outline: none;
+}
+
+.surface [contenteditable]:focus,
+.surface input:focus,
+.surface textarea:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px #bfdbfe;
+}
+
+.surface .mirror {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #667085;
+  word-break: break-all;
+}
+
+.surface .mirror output {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #1c1f24;
+}
+
+.surface .editor-host {
+  border: 1px solid #b9c0cc;
+  border-radius: 6px;
+  overflow: hidden;
+  min-height: 92px;
+}
+
+.surface .editor-host .cm-editor {
+  min-height: 92px;
+}
+
+.surface .monaco-host {
+  height: 120px;
+}
+
+.surface .ProseMirror {
+  min-height: 72px;
+  padding: 8px;
+  outline: none;
+}
+
+.surface .ProseMirror p {
+  margin: 0 0 6px;
+}
+
+.shadow-host {
+  display: block;
+}
+
+.shadow-host input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #b9c0cc;
+  border-radius: 6px;
+  padding: 8px;
+  font: inherit;
+}
+
+iframe {
+  width: 100%;
+  height: 78px;
+  border: 1px solid #b9c0cc;
+  border-radius: 6px;
+}

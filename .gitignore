@@ -1,0 +1,49 @@
+# Default: ignore everything. Whitelist repository files explicitly.
+*
+
+# Repo metadata
+!.gitignore
+!.github/
+!.github/**
+
+# Root configuration and documents
+!/CHANGELOG.md
+!/DOCS.md
+!/LICENSE
+!/PRIVACY.md
+!/README.md
+!/RELEASE_CHECKLIST.md
+!/SITE_QA.md
+!/SPEC.md
+!/STORE_LISTING.md
+!/VIM_PARITY.md
+!/package.json
+!/playwright.config.ts
+!/pnpm-lock.yaml
+!/tsconfig.json
+!/vitest.config.ts
+!/wxt.config.ts
+
+# Source, tests, docs, assets
+!src/
+!src/**
+!entrypoints/
+!entrypoints/**
+!e2e/
+!e2e/**
+!lab/
+!lab/framework-frame.html
+!lab/iframe.html
+!lab/index.html
+!lab/vite.config.ts
+!lab/src/
+!lab/src/**
+!public/
+!public/**
+!scripts/
+!scripts/**
+!decision/
+!decision/**
+!store/
+!store/screenshots/
+!store/screenshots/**

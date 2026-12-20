@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>vi-binding-ext</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="header">
+        <h1>vi-binding-ext</h1>
+        <p class="subtitle">Vim modal editing for web inputs</p>
+      </header>
+
+      <section class="card">
+        <label class="row">
+          <span>Enabled</span>
+          <input id="enabled" type="checkbox" />
+        </label>
+        <label class="row">
+          <span>Start mode</span>
+          <select id="start-mode">
+            <option value="normal">Normal</option>
+            <option value="insert">Insert</option>
+          </select>
+        </label>
+        <label class="row" title="Yank/delete copies the text to the system clipboard. Paste uses the internal register.">
+          <span>Copy yanks to clipboard</span>
+          <input id="clipboard-sync" type="checkbox" />
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Vim scratch editor</div>
+        <button id="open-scratch" class="scratch-button" type="button">Open Vim scratch</button>
+        <p class="note">Works on Google Sheets/Slides, Word Online and other editors without in-place Vim. Shortcut: <kbd>Alt+Shift+E</kbd>. <code>:w</code>/<code>:wq</code> copies to the clipboard; paste back with <kbd>Ctrl+V</kbd>.</p>
+        <p id="scratch-status" class="note"></p>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <span>This site</span>
+          <span id="site-host" class="host">…</span>
+        </div>
+        <button id="toggle-site" class="secondary" type="button">Enable on this site</button>
+        <p id="site-note" class="note"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Allowed sites (whitelist)</div>
+        <ul id="allowed-list" class="list"></ul>
+        <form id="add-form" class="add-row">
+          <input id="add-input" type="text" placeholder="github.com or *://*.example.com/*" />
+          <button type="submit">Add</button>
+        </form>
+        <p class="note">Vim runs in place only on sites in this list. The global scratch shortcut still works everywhere while the extension is enabled.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Help &amp; diagnostics</div>
+        <div class="actions-row">
+          <button id="open-options" class="secondary" type="button">Key reference &amp; settings</button>
+          <button id="copy-diagnostics" class="secondary" type="button">Copy diagnostics</button>
+        </div>
+        <p id="diag-status" class="note"></p>
+        <pre id="diag-output" class="diag" hidden></pre>
+      </section>
+
+      <footer class="footer">
+        <span><kbd>Esc</kbd> normal · <kbd>i</kbd> insert · <kbd>:q</kbd> exit field · <kbd>:e</kbd> scratch · <kbd>Alt+Shift+E</kbd> any page · <kbd>:help</kbd> help</span>
+      </footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

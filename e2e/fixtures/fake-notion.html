@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fake Notion</title>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; background: #fff; }
+      .notion-app { display: flex; min-height: 100vh; }
+      .notion-sidebar { width: 180px; padding: 20px; background: #f7f7f5; border-right: 1px solid #e5e7eb; }
+      .notion-frame { flex: 1; padding: 32px 64px; }
+      #page-root { outline: none; max-width: 720px; }
+      [data-block-id] { margin: 2px 0; }
+      .content-editable-leaf-rtl {
+        min-height: 24px;
+        line-height: 24px;
+        outline: none;
+        white-space: pre-wrap;
+        font-size: 15px;
+      }
+      h1.content-editable-leaf-rtl { font-size: 30px; line-height: 38px; margin: 0; }
+      h2.content-editable-leaf-rtl { font-size: 22px; line-height: 30px; margin: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="notion-app">
+      <aside class="notion-sidebar">
+        <div id="sidebar-edit" contenteditable="true" style="outline: none">Sidebar note</div>
+      </aside>
+      <div class="notion-frame">
+        <div id="page-root" data-content-editable-root="true" contenteditable="true">
+          <div id="page-content" class="notion-page-content"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        'use strict';
+        const blocks = [];
+        const state = {
+          counter: 10,
+          readonly: new URLSearchParams(location.search).has('readonly'),
+          pendingCaret: null,
+          renderTimer: null,
+          editLog: [],
+        };
+        const content = document.getElementById('page-content');
+        const pageRoot = document.getElementById('page-root');
+
+        function createLeaf(block) {
+          const tag = block.type === 'page' ? 'h1' : block.type === 'header' ? 'h2' : 'div';
+          const leaf = document.createElement(tag);
+          leaf.className = 'content-editable-leaf-rtl';
+          leaf.setAttribute('data-content-editable-leaf', 'true');
+          leaf.setAttribute('contenteditable', state.readonly ? 'false' : 'true');
+          leaf.textContent = block.text;
+          return leaf;
+        }
+
+        function createWrapper(block) {
+          const wrapper = document.createElement('div');
+          const typeClass =
+            block.type === 'page'
+              ? 'notion-page-block'
+              : block.type === 'header'
+                ? 'notion-header-block'
+                : block.type === 'bullet'
+                  ? 'notion-bulleted_list-block'
+                  : 'notion-text-block';
+          wrapper.className = 'notion-selectable ' + typeClass;
+          wrapper.setAttribute('data-block-id', block.id);
+          if (block.type === 'page') {
+            const group = document.createElement('div');
+            group.className = 'whenContentEditable';
+            group.setAttribute('role', 'group');
+            group.setAttribute('contenteditable', state.readonly ? 'false' : 'true');
+            group.appendChild(createLeaf(block));
+            wrapper.appendChild(group);
+          } else {
+            wrapper.appendChild(createLeaf(block));
+          }
+          return wrapper;
+        }
+
+        function findWrapper(id) {
+          return content.querySelector('[data-block-id="' + id + '"]');
+        }
+
+        function findLeaf(id) {
+          const wrapper = findWrapper(id);
+          return wrapper ? wrapper.querySelector('[data-content-editable-leaf]') : null;
+        }
+
+        function textPoint(leaf, offset) {
+          let remaining = Math.max(0, Math.min(offset, leaf.textContent.length));
+          const walker = document.createTreeWalker(leaf, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode();
+          while (node) {
+            const length = node.data.length;
+            if (remaining <= length) return { node, offset: remaining };
+            remaining -= length;
+            node = walker.nextNode();
+          }
+          return { node: leaf, offset: 0 };
+        }
+
+        function setCaretInLeaf(leaf, offset) {
+          const point = textPoint(leaf, offset);
+          const range = document.createRange();
+          range.setStart(point.node, point.offset);
+          range.collapse(true);
+          const selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+
+        function focusLeaf(leaf) {
+          try {
+            leaf.focus({ preventScroll: true });
+          } catch (_) {
+            // ignore
+          }
+        }
+
+        function applyPendingCaret() {
+          const pending = state.pendingCaret;
+          if (!pending) return;
+          state.pendingCaret = null;
+          const leaf = findLeaf(pending.blockId);
+          if (!leaf) return;
+          focusLeaf(leaf);
+          setCaretInLeaf(leaf, pending.offset);
+        }
+
+        function render() {
+          const existing = new Map();
+          for (const el of Array.from(content.querySelectorAll('[data-block-id]'))) {
+            existing.set(el.getAttribute('data-block-id'), el);
+          }
+          const wanted = new Set(blocks.map((block) => block.id));
+          for (const [id, el] of existing) {
+            if (!wanted.has(id)) el.remove();
+          }
+          blocks.forEach((block, index) => {
+            let wrapper = existing.get(block.id);
+            const editable = state.readonly ? 'false' : 'true';
+            if (!wrapper || !wrapper.isConnected) {
+              wrapper = createWrapper(block);
+            } else {
+              const leaf = wrapper.querySelector('[data-content-editable-leaf]');
+              if (
+                !leaf ||
+                leaf.textContent !== block.text ||
+                leaf.getAttribute('contenteditable') !== editable
+              ) {
+                const fresh = createLeaf(block);
+                if (leaf) leaf.replaceWith(fresh);
+                else wrapper.appendChild(fresh);
+              }
+            }
+            const atIndex = content.children[index];
+            if (atIndex !== wrapper) content.insertBefore(wrapper, atIndex || null);
+          });
+          applyPendingCaret();
+        }
+
+        function scheduleRender(delay) {
+          if (state.renderTimer !== null) return;
+          state.renderTimer = window.setTimeout(() => {
+            state.renderTimer = null;
+            render();
+          }, delay == null ? 8 : delay);
+        }
+
+        function currentLeafAndOffset() {
+          const selection = window.getSelection();
+          if (!selection || selection.rangeCount === 0) return null;
+          const range = selection.getRangeAt(0);
+          const node = range.startContainer;
+          const el = node.nodeType === 1 ? node : node.parentElement;
+          const leaf = el ? el.closest('[data-content-editable-leaf]') : null;
+          if (!leaf) return null;
+          const prefix = document.createRange();
+          prefix.selectNodeContents(leaf);
+          prefix.setEnd(range.startContainer, range.startOffset);
+          return { leaf, offset: prefix.toString().length, collapsed: range.collapsed };
+        }
+
+        function blockFromLeaf(leaf) {
+          const wrapper = leaf ? leaf.closest('[data-block-id]') : null;
+          const id = wrapper ? wrapper.getAttribute('data-block-id') : null;
+          return blocks.find((block) => block.id === id) || null;
+        }
+
+        document.addEventListener(
+          'input',
+          (event) => {
+            if (state.readonly) return;
+            const target = event.target instanceof Element ? event.target : null;
+            let leaf = target ? target.closest('[data-content-editable-leaf]') : null;
+            if (!leaf) {
+              const ctx = currentLeafAndOffset();
+              leaf = ctx ? ctx.leaf : null;
+            }
+            if (!leaf) return;
+            const block = blockFromLeaf(leaf);
+            if (!block) return;
+            const text = leaf.textContent || '';
+            if (block.text !== text) {
+              block.text = text;
+              state.editLog.push({ op: 'input', id: block.id, text });
+              scheduleRender(8);
+            }
+          },
+          true,
+        );
+
+        document.addEventListener(
+          'keydown',
+          (event) => {
+            if (event.key !== 'Enter' || event.isComposing || state.readonly) return;
+            const ctx = currentLeafAndOffset();
+            if (!ctx) return;
+            const block = blockFromLeaf(ctx.leaf);
+            if (!block) return;
+            event.preventDefault();
+            const offset = ctx.offset;
+            const index = blocks.indexOf(block);
+            if (offset === 0 && block.text.length > 0) {
+              // Notion's Enter at block start creates a block above and keeps
+              // the caret in the original block.
+              const newBlock = {
+                id: 'block-' + ++state.counter,
+                type: block.type === 'page' ? 'text' : block.type,
+                text: '',
+              };
+              blocks.splice(index, 0, newBlock);
+              state.pendingCaret = { blockId: block.id, offset: 0 };
+              state.editLog.push({ op: 'split-before', id: newBlock.id, anchor: block.id });
+            } else {
+              const before = block.text.slice(0, offset);
+              const after = block.text.slice(offset);
+              block.text = before;
+              const newBlock = {
+                id: 'block-' + ++state.counter,
+                type: block.type === 'page' ? 'text' : block.type,
+                text: after,
+              };
+              blocks.splice(index + 1, 0, newBlock);
+              state.pendingCaret = { blockId: newBlock.id, offset: 0 };
+              state.editLog.push({ op: 'split-after', id: newBlock.id, anchor: block.id });
+            }
+            scheduleRender(8);
+          },
+          true,
+        );
+
+        document.addEventListener(
+          'cut',
+          (event) => {
+            const ctx = currentLeafAndOffset();
+            if (!ctx || !ctx.collapsed) return;
+            const block = blockFromLeaf(ctx.leaf);
+            if (!block) return;
+            event.preventDefault();
+            const index = blocks.indexOf(block);
+            if (index < 0) return;
+            blocks.splice(index, 1);
+            state.editLog.push({ op: 'cut', id: block.id });
+            scheduleRender(4);
+          },
+          true,
+        );
+
+        function initialBlocks() {
+          blocks.push(
+            { id: 'block-title', type: 'page', text: 'Notion Test' },
+            { id: 'block-1', type: 'text', text: 'hello world' },
+            { id: 'block-2', type: 'text', text: 'second line' },
+            { id: 'block-3', type: 'text', text: 'third line' },
+          );
+          state.counter = 10;
+          render();
+        }
+
+        window.__fakeNotion = {
+          getBlocks: () => blocks.map((block) => ({ id: block.id, type: block.type, text: block.text })),
+          getText: () => blocks.map((block) => block.text).join('\n'),
+          getLog: () => state.editLog.slice(),
+          setBlocks: (specs) => {
+            blocks.length = 0;
+            for (const spec of specs) {
+              blocks.push({
+                id: spec.id || 'block-' + ++state.counter,
+                type: spec.type || 'text',
+                text: spec.text || '',
+              });
+            }
+            state.editLog.length = 0;
+            state.pendingCaret = null;
+            render();
+          },
+          focusBlock: (id, offset) => {
+            const leaf = findLeaf(id);
+            if (!leaf) return false;
+            focusLeaf(leaf);
+            setCaretInLeaf(leaf, offset || 0);
+            return true;
+          },
+          setReadOnly: (value) => {
+            state.readonly = Boolean(value);
+            render();
+          },
+          forceRerender: () => {
+            content.innerHTML = '';
+            for (const block of blocks) content.appendChild(createWrapper(block));
+          },
+          getLeafCount: () => content.querySelectorAll('[data-content-editable-leaf]').length,
+          setBlockText: (id, text) => {
+            const block = blocks.find((candidate) => candidate.id === id);
+            if (!block) return false;
+            block.text = text;
+            scheduleRender(8);
+            return true;
+          },
+        };
+
+        initialBlocks();
+      })();
+    </script>
+  </body>
+</html>

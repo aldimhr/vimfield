@@ -1,0 +1,238 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f6f7f9;
+  color: #1c1f24;
+  width: 320px;
+}
+
+.popup {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.header h1 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  color: #667085;
+  font-size: 12px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #d8dce3;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-title {
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #475467;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.row select,
+.add-row input {
+  font: inherit;
+  border: 1px solid #b9c0cc;
+  border-radius: 6px;
+  padding: 4px 6px;
+  background: #fff;
+  color: inherit;
+}
+
+.row select {
+  min-width: 110px;
+}
+
+.host {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #344054;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 190px;
+}
+
+button {
+  font: inherit;
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #fff;
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #fff;
+  color: #1d4ed8;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 1px;
+}
+
+.note {
+  margin: 0;
+  color: #667085;
+  font-size: 11px;
+  min-height: 0;
+}
+
+.note:empty {
+  display: none;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 120px;
+  overflow: auto;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  background: #f2f4f7;
+  border-radius: 5px;
+  padding: 3px 4px 3px 8px;
+}
+
+.list li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list .empty {
+  color: #98a2b3;
+  background: transparent;
+  font-family: inherit;
+  padding-left: 0;
+}
+
+.remove {
+  border: none;
+  background: transparent;
+  color: #667085;
+  padding: 1px 6px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.remove:hover {
+  color: #b42318;
+}
+
+.add-row {
+  display: flex;
+  gap: 6px;
+}
+
+.add-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 7px;
+}
+
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.actions-row button {
+  flex: 1 1 auto;
+  font-size: 12px;
+  padding: 5px 7px;
+}
+
+.scratch-button {
+  width: 100%;
+  font-weight: 600;
+  padding: 7px 9px;
+}
+
+.note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  background: #f2f4f7;
+  border-radius: 3px;
+  padding: 1px 3px;
+}
+
+.diag {
+  margin: 0;
+  padding: 6px 8px;
+  background: #f2f4f7;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 160px;
+  overflow: auto;
+}
+
+.footer {
+  color: #667085;
+  font-size: 11px;
+  text-align: center;
+}
+
+kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  border: 1px solid #d0d5dd;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  padding: 0 3px;
+  background: #fff;
+}

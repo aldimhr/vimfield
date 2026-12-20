@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>vi-binding-ext — Help &amp; Settings</title>
+    <meta name="wxt.open_in_tab" content="true" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="header">
+        <div>
+          <h1>vi-binding-ext</h1>
+          <p class="subtitle">Vim modal editing for every text input on the web · <span id="version">1.0.0</span></p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2>Settings</h2>
+        <label class="row">
+          <span>Enabled</span>
+          <input id="enabled" type="checkbox" />
+        </label>
+        <label class="row">
+          <span>Start mode when a field is focused</span>
+          <select id="start-mode">
+            <option value="normal">Normal</option>
+            <option value="insert">Insert</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Copy yanks and deletes to the system clipboard <small>(paste uses the internal register)</small></span>
+          <input id="clipboard-sync" type="checkbox" />
+        </label>
+        <label class="row">
+          <span>Reflow width for <code>gq</code> and <code>:set tw=</code></span>
+          <input id="text-width" type="number" min="10" max="500" step="1" />
+        </label>
+
+        <div class="section-heading">Insert mode helpers</div>
+        <label class="row">
+          <span>Expand <kbd>Tab</kbd> to spaces</span>
+          <input id="expand-tab" type="checkbox" />
+        </label>
+        <label class="row">
+          <span>Tab width (spaces)</span>
+          <input id="tab-width" type="number" min="1" max="8" step="1" />
+        </label>
+        <label class="row">
+          <span>Auto-indent on <kbd>Enter</kbd> <small>(keeps the current line's indentation; skipped on chat composers)</small></span>
+          <input id="auto-indent" type="checkbox" />
+        </label>
+        <label class="row">
+          <span>Auto-close brackets and quotes <small>(<code>(</code> → <code>()</code>, wraps a selection)</small></span>
+          <input id="auto-close-brackets" type="checkbox" />
+        </label>
+        <p class="hint">Helpers apply only to plain inputs/textareas and contenteditable/CodeMirror surfaces; rich framework editors keep native typing.</p>
+
+        <div class="section-heading">Allowed sites (whitelist)</div>
+        <ul id="allowed-list" class="list"></ul>
+        <form id="add-form" class="add-row">
+          <input id="add-input" type="text" placeholder="github.com or *://*.example.com/*" />
+          <button type="submit">Add</button>
+        </form>
+        <p class="hint">Vim runs in place only on sites matching this whitelist. Bare hostnames match that host and its subdomains; URL globs must include a scheme. With an empty list Vim stays off everywhere (the global scratch shortcut still works while the extension is enabled).</p>
+      </section>
+
+      <section class="card">
+        <h2>Help &amp; diagnostics</h2>
+        <p>
+          Vim is whitelist-only: add sites under <strong>Allowed sites (whitelist)</strong>
+          above (or use the popup's <strong>Enable on this site</strong> button). Click a
+          text field on an allowed page, then open the toolbar popup and press
+          <strong>Copy diagnostics</strong> to capture which adapter was chosen (the
+          result contains no typed text).
+        </p>
+        <p>
+          Google Docs documents use an in-place canvas driver: press <kbd>Esc</kbd> in a doc
+          to enter Normal mode and edit with Vim commands directly (synthetic keys/copy/paste
+          through Docs' hidden editing iframe). Notion pages use a block-aware in-place adapter
+          (click a block for Normal mode; Insert stays native). If a dedicated driver cannot
+          attach, the extension falls back to the global scratch buffer. On other unsupported
+          editors (Draft.js, Google Sheets/Slides, Word Online, custom textboxes, read-only or
+          non-page Notion panels) the extension shows a hint and leaves the editor untouched.
+          Press <kbd>Alt+Shift+E</kbd> (or use the toolbar popup's
+          <strong>Open Vim scratch</strong> button) to open the Vim scratch editor on any page.
+          In global scratch, <code>:w</code>/<code>:wq</code> copies the text to the clipboard
+          and shows <code>copied — press Ctrl+V</code>; paste it back into the document with
+          <kbd>Ctrl+V</kbd>. From a supported field, <code>:e</code> still writes directly back to that field.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Key reference</h2>
+        <div id="key-groups" class="key-groups"></div>
+      </section>
+
+      <section class="card">
+        <h2>Compatibility &amp; notes</h2>
+        <ul class="notes">
+          <li><strong>Inputs:</strong> text, search, url, tel, password and textarea. Chrome blocks selection APIs on number/email/date inputs.</li>
+          <li><strong>Contenteditable:</strong> plain editors and plaintext-only.</li>
+          <li><strong>Rich editors:</strong> ProseMirror/TipTap, Lexical, Slate, CodeMirror 6 and Monaco (requires the page's <code>window.monaco</code> global).</li>
+          <li><strong>Google Docs documents:</strong> in-place canvas driver via Docs' hidden editing iframe (synthetic keys, copy/paste events; <code>Esc</code> for Normal mode, native <code>Cmd</code> shortcuts preserved, Docs Find box for <code>/ ?</code>). Sheets/Slides and unavailable Docs surfaces stay native with the global scratch fallback.</li>
+          <li><strong>Notion pages:</strong> block-aware in-place adapter over editable block leaves (motions/operators/text objects/visual modes across blocks, native Insert mode, block-preserving delete/paste/split). Read-only pages and sidebar/comment/AI panels stay native with the scratch hint. Known limits: rich-text yanks are plain text and cross-block edits touching a multiline code leaf are rough.</li>
+          <li><strong>Tier 4:</strong> Draft.js, Google Sheets/Slides, Word Online, unknown custom textboxes and read-only/non-page Notion panels show a hint and stay native. Use the global scratch editor (<kbd>Alt+Shift+E</kbd> or popup → <strong>Open Vim scratch</strong>) and paste the result back with <kbd>Ctrl+V</kbd>.</li>
+          <li><strong>Insert mode is native:</strong> IME, spellcheck, paste and site handlers keep working. In Normal/Visual mode a composition that lands is reverted safely.</li>
+          <li><strong>Escape:</strong> never blurs the field; use <code>:q</code> to release it. Uninitiated focus loss (autocomplete stealing Esc) is treated as Escape and refocused.</li>
+          <li><strong>Chat &amp; messaging composers:</strong> Enter is swallowed in Normal/Visual mode so <code>o</code>/<code>Return</code> never send a message; Insert-mode Enter still sends natively (unless auto-indent is enabled on a non-chat field).</li>
+          <li><strong>Wrapped lines:</strong> <code>j</code>/<code>k</code> (and <code>gj</code>/<code>gk</code>) move across soft-wrapped visual rows in textareas and plain contenteditable, keeping the preferred column.</li>
+          <li><strong>Not implemented:</strong> visual block, H M L / zz scroll commands, macros, marks, named registers, indent/case operators, replace mode, regex search and Ex ranges, custom keymaps, and OS clipboard paste (clipboard sync is copy-only). See <code>VIM_PARITY.md</code> for the Vim/Neovim comparison.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Privacy</h2>
+        <p>
+          No analytics, no network requests, no page text collection. Settings are stored
+          in <code>chrome.storage.sync</code>. Diagnostics are generated only when you
+          press <strong>Copy diagnostics</strong> and contain the adapter name, field
+          type, capabilities and URL — never typed text.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
