@@ -68,6 +68,12 @@ Store-ready Chrome (MV3) release with Phase 6 hardening included.
   `word.officeapps.live.com`) now point at the scratch editor and paste-back
   workflow; hints respect global disable/site exclusion. No new permissions.
 
+### Added — project logo and README polish
+
+- Added `assets/logo.svg` (two-tone V + text-field baseline/cursor mark) and
+  regenerated `public/icon/{16,32,48,96,128}.png` from it. README now opens with
+  the centered logo, tagline and version/Chrome/tests/license badges.
+
 ### Changed — whitelist-only site activation
 
 - Settings now use `allowedSites` (default `[]`) instead of `excludedSites`:

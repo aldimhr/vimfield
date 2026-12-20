@@ -25,6 +25,8 @@
 !/wxt.config.ts
 
 # Source, tests, docs, assets
+!assets/
+!assets/**
 !src/
 !src/**
 !entrypoints/

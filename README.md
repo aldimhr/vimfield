@@ -1,12 +1,22 @@
-# Vimfield
+<p align="center">
+  <img src="assets/logo.svg" alt="Vimfield logo" width="128" height="128" />
+</p>
 
-**Vim modal editing for every text field on the web — a Chrome (MV3) extension.**
+<h1 align="center">Vimfield</h1>
+
+<p align="center">
+  <strong>Vim modal editing for every text field on the web</strong><br />
+  A Chrome (MV3) extension
+</p>
+
+<p align="center">
+  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-blue?style=flat-square" />
+  <img alt="Chrome MV3" src="https://img.shields.io/badge/Chrome-MV3-4285F4?style=flat-square&logo=googlechrome&logoColor=white" />
+  <img alt="Tests: 250 unit, 84 e2e" src="https://img.shields.io/badge/tests-250%20unit%20%C2%B7%2084%20e2e-brightgreen?style=flat-square" />
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green?style=flat-square" />
+</p>
 
 Click into a field, press `Esc`, and edit with Vim motions, operators, text objects, visual modes, counts, undo/redo and `.` repeat — without leaving the page and without breaking the host editor. Insert mode stays native, so IME, spellcheck, paste, mentions, slash menus and site handlers keep working.
-
-<p>
-  <strong>Version</strong> 1.0.0 · <strong>License</strong> MIT · <strong>Browser</strong> Chrome (MV3)
-</p>
 
 ---
 
@@ -142,7 +152,8 @@ src/main-world/      Page-realm helper: React value setter, Monaco API bridge,
                      page-realm beforeinput dispatch, ProseMirror text probe
 src/shared/          Settings, site rules (chat Enter + T4 hosts), key reference,
                      DOM event/bridge names
-public/icon/         Extension icons (16/32/48/96/128)
+assets/logo.svg      Project logo (also the source for the extension icons)
+public/icon/         Extension icons (16/32/48/96/128, rendered from assets/logo.svg)
 lab/                 Editor lab for local development and e2e fixtures
 e2e/                 Playwright tests against the built unpacked extension
 decision/            Architecture Decision Records (ADRs)
